@@ -4,6 +4,15 @@ Anotações e projetos do curso Data Science Para Análise Multivariada de Dados
 
 Do mesmo jeito que no [curso de matemática e estatística](https://github.com/GabrielRicardo1/Applied-Mathematics-and-Statistics-for-Data-Science-Machine-Learning-and-AI): sigo o roteiro das aulas, escrevo as técnicas com NumPy, confiro contra o statsmodels e o scikit-learn e aplico em dados de mercado. Quando o material tem um erro, ele fica documentado junto com a correção.
 
+## Projetos
+
+| # | projeto | técnicas | o que saiu dele |
+|---|---|---|---|
+| 1 | [Análise exploratória de clientes](projetos/01-marketing-exploratoria) | limpeza, outliers, KNN, MANOVA, MANCOVA, LDA, importância por permutação, qui-quadrado, regressão logística | 41% das datas de cadastro estavam trocadas, 183 clientes duplicados e o filtro de outliers apagava as rendas ausentes antes do KNN. Uma coluna de ruído fica em 4º na importância do Random Forest. Escolaridade só importa pela renda; estado civil importa mesmo com a renda constante. |
+| 2 | [Seleção de modelos com dados anonimizados](projetos/02-selecao-de-modelos) | regressão logística, Naive Bayes, Random Forest, XGBoost, validação cruzada, bootstrap, limiar | As 178 colunas são um sinal (estrutura da base de EEG de crises epilépticas da UCI), e as classes diferem na variância, não na média. O desvio do trecho sozinho dá AUC de 0,99; 5 atributos de amplitude empatam com o XGBoost de 178 colunas. |
+
+![Média e desvio por classe no projeto 2](projetos/02-selecao-de-modelos/figuras/media-e-desvio.png)
+
 ## Anotações
 
 | notebook | aulas | o que saiu dele |
@@ -26,6 +35,12 @@ Em `anotacoes/dados/`:
 
 - `jogadores_fifa18.csv`, `pokemon.csv` e `iris.csv`: as bases do capítulo de visualização (no material, `dataset1` a `dataset3`);
 - `bova11.csv`, `precos_diarios.csv.gz` e `acoes.csv`: cotações do BOVA11 e preços ajustados de 81 ações, de 2014 a 2026, do [Lastro](https://gabrielricardo1.github.io/lastro/), a plataforma de dados de mercado que montei a partir do COTAHIST da B3.
+
+## Referências
+
+- Hair, J. F., Black, W. C., Babin, B. J. e Anderson, R. E. *Multivariate Data Analysis*. 7ª ed. Pearson.
+- Afifi, A., May, S., Donatello, R. e Clark, V. A. *Practical Multivariate Analysis*. Chapman and Hall/CRC.
+- Spencer, N. H. *Essentials of Multivariate Data Analysis*. Chapman and Hall/CRC.
 
 ## Como rodar
 
