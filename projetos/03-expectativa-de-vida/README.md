@@ -26,7 +26,7 @@ O que mudou em relação ao material:
 | [expectativa.py](expectativa.py) | leitura, dicionário, limpeza do curso e a minha, divisão por país, VIF, seleção por correlação como etapa de pipeline, checagem de faixa para dados novos |
 | [test_expectativa.py](test_expectativa.py) | testes (reproduz os números do curso, pega o dígito perdido do Brasil, divisão sem país repetido, VIF contra o statsmodels) |
 | `dados/` | a base do curso e a linha de dados novos |
-| `modelos/modelo_final.joblib` | o gradient boosting treinado com a base limpa inteira |
+| `modelos/modelo_final.joblib` | gerado pelo notebook na seção 14 (fora do git): o gradient boosting treinado com a base limpa inteira |
 
 ## Como rodar
 
