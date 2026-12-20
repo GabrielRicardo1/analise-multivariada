@@ -4,6 +4,7 @@ scipy
 scikit-learn
 xgboost
 statsmodels
+factor_analyzer
 matplotlib
 seaborn
 jupyter
