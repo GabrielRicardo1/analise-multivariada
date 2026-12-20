@@ -10,9 +10,12 @@ Do mesmo jeito que no [curso de matemática e estatística](https://github.com/G
 |---|---|---|---|
 | 1 | [Análise exploratória de clientes](projetos/01-marketing-exploratoria) | limpeza, outliers, KNN, MANOVA, MANCOVA, LDA, importância por permutação, qui-quadrado, regressão logística | 41% das datas de cadastro estavam trocadas, 183 clientes duplicados e o filtro de outliers apagava as rendas ausentes antes do KNN. Uma coluna de ruído fica em 4º na importância do Random Forest. Escolaridade só importa pela renda; estado civil importa mesmo com a renda constante. |
 | 2 | [Seleção de modelos com dados anonimizados](projetos/02-selecao-de-modelos) | regressão logística, Naive Bayes, Random Forest, XGBoost, validação cruzada, bootstrap, limiar | As 178 colunas são um sinal (estrutura da base de EEG de crises epilépticas da UCI), e as classes diferem na variância, não na média. O desvio do trecho sozinho dá AUC de 0,99; 5 atributos de amplitude empatam com o XGBoost de 178 colunas. |
+| 3 | [Expectativa de vida por indicadores da OMS](projetos/03-expectativa-de-vida) | limpeza, IQR, VIF, Random Forest, regressão linear, Lasso, Ridge, Elastic Net, GridSearch com GroupKFold, gradient boosting, análise de resíduos | A mesma base da OMS do projeto 6 de matemática, agora para previsão: sortear linhas põe o mesmo país no treino e no teste e esconde 44% do erro da Random Forest, e o filtro de IQR tira justamente os países ricos, onde o modelo do curso erra 5,90 anos. Trocando os dígitos perdidos por ausente, com log do HIV e gradient boosting, o erro em 37 países nunca vistos cai de 5,07 para 2,91 anos; Lasso, Ridge e Elastic Net não ajudam. |
 | 4 | [Segmentação da base de clientes](projetos/04-segmentacao-clientes) | K-means, silhueta, estatística gap, mistura gaussiana, bootstrap, decomposição dentro/entre grupos | Silhueta, gap e BIC escolhem 2, 3 e 5 grupos; os dados têm três grupos de exatamente 33. A correlação de 0,9 entre as variáveis vem toda das diferenças entre grupos, e o BIC erra por tratar a contagem de chamados como contínua. O cancelamento, tirado do agrupamento, valida os grupos: 3%, 55% e 91%. |
 
 ![Média e desvio por classe no projeto 2](projetos/02-selecao-de-modelos/figuras/media-e-desvio.png)
+
+![Erro por etapa no projeto 3](projetos/03-expectativa-de-vida/figuras/erro-por-etapa.png)
 
 ![Correlação total e dentro dos grupos no projeto 4](projetos/04-segmentacao-clientes/figuras/correlacao-total-e-intra.png)
 
