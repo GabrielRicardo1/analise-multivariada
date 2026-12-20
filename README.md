@@ -10,8 +10,11 @@ Do mesmo jeito que no [curso de matemática e estatística](https://github.com/G
 |---|---|---|---|
 | 1 | [Análise exploratória de clientes](projetos/01-marketing-exploratoria) | limpeza, outliers, KNN, MANOVA, MANCOVA, LDA, importância por permutação, qui-quadrado, regressão logística | 41% das datas de cadastro estavam trocadas, 183 clientes duplicados e o filtro de outliers apagava as rendas ausentes antes do KNN. Uma coluna de ruído fica em 4º na importância do Random Forest. Escolaridade só importa pela renda; estado civil importa mesmo com a renda constante. |
 | 2 | [Seleção de modelos com dados anonimizados](projetos/02-selecao-de-modelos) | regressão logística, Naive Bayes, Random Forest, XGBoost, validação cruzada, bootstrap, limiar | As 178 colunas são um sinal (estrutura da base de EEG de crises epilépticas da UCI), e as classes diferem na variância, não na média. O desvio do trecho sozinho dá AUC de 0,99; 5 atributos de amplitude empatam com o XGBoost de 178 colunas. |
+| 4 | [Segmentação da base de clientes](projetos/04-segmentacao-clientes) | K-means, silhueta, estatística gap, mistura gaussiana, bootstrap, decomposição dentro/entre grupos | Silhueta, gap e BIC escolhem 2, 3 e 5 grupos; os dados têm três grupos de exatamente 33. A correlação de 0,9 entre as variáveis vem toda das diferenças entre grupos, e o BIC erra por tratar a contagem de chamados como contínua. O cancelamento, tirado do agrupamento, valida os grupos: 3%, 55% e 91%. |
 
 ![Média e desvio por classe no projeto 2](projetos/02-selecao-de-modelos/figuras/media-e-desvio.png)
+
+![Correlação total e dentro dos grupos no projeto 4](projetos/04-segmentacao-clientes/figuras/correlacao-total-e-intra.png)
 
 ## Anotações
 
