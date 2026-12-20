@@ -1,0 +1,38 @@
+# Análise multivariada de dados
+
+Anotações e projetos do curso Data Science Para Análise Multivariada de Dados, da Data Science Academy. Tudo em Python.
+
+Do mesmo jeito que no [curso de matemática e estatística](https://github.com/GabrielRicardo1/Applied-Mathematics-and-Statistics-for-Data-Science-Machine-Learning-and-AI): sigo o roteiro das aulas, escrevo as técnicas com NumPy, confiro contra o statsmodels e o scikit-learn e aplico em dados de mercado. Quando o material tem um erro, ele fica documentado junto com a correção.
+
+## Anotações
+
+| notebook | aulas | o que saiu dele |
+|---|---|---|
+| [amostragem-multivariada](anotacoes/amostragem-multivariada.ipynb) | técnicas de amostragem | Com os 17.500 jogadores do FIFA 18 como população e 2.000 amostras de cada técnica: estratificar por setor corta a variância da média de GK diving a 4% da aleatória simples, a sistemática vira estratificação por Overall porque o arquivo vem ordenado, e 350 jogadores sorteados por clube valem 33 sorteados um a um. Amostra desproporcional sem peso distorce a matriz de correlação. |
+| [testes-multivariados](anotacoes/testes-multivariados.ipynb) | teste de hipóteses para médias multivariadas, T² de Hotelling, MANOVA, LDA, MANCOVA | Hotelling, MANOVA, MANCOVA e LDA saem do mesmo problema de autovalores e batem com o statsmodels e o scikit-learn. No material, o p-valor para no piso do float, o teste do intercepto foi lido como resultado e "A e C quase não se distinguem" não se sustenta. No BOVA11, o dia da semana não muda o retorno médio, mas a segunda tem o pregão mais calmo e o gap mais arriscado. |
+| [visualizacao-multivariada](anotacoes/visualizacao-multivariada.ipynb) | dispersão, box plot agrupado, heatmap, swarmplot, coordenadas paralelas, pares, radar, violino, t-SNE | Cada gráfico da aula refeito, com os que distorciam lado a lado (escala do heatmap, radar e violino misturando espécies, t-SNE e perplexidade). Nas 81 ações do Lastro, só pela correlação dos retornos aparecem os blocos de bancos, commodities e economia doméstica. |
+
+O código dos testes fica em [multivariados.py](anotacoes/multivariados.py), com os testes em [test_multivariados.py](anotacoes/test_multivariados.py).
+
+![Gap e amplitude por dia da semana no BOVA11](anotacoes/figuras/segunda-feira-bova11.png)
+
+![Correlação das 81 ações ordenada por agrupamento](anotacoes/figuras/correlacao-acoes.png)
+
+![Efeito do desenho amostral](anotacoes/figuras/efeito-do-desenho.png)
+
+## Dados
+
+Em `anotacoes/dados/`:
+
+- `jogadores_fifa18.csv`, `pokemon.csv` e `iris.csv`: as bases do capítulo de visualização (no material, `dataset1` a `dataset3`);
+- `bova11.csv`, `precos_diarios.csv.gz` e `acoes.csv`: cotações do BOVA11 e preços ajustados de 81 ações, de 2014 a 2026, do [Lastro](https://gabrielricardo1.github.io/lastro/), a plataforma de dados de mercado que montei a partir do COTAHIST da B3.
+
+## Como rodar
+
+```
+python -m venv .venv
+.venv\Scripts\activate           # Linux/Mac: source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest                 # testes
+jupyter lab
+```
