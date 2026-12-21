@@ -1,6 +1,6 @@
 # Análise multivariada de dados
 
-Anotações e projetos do curso Data Science Para Análise Multivariada de Dados, da Data Science Academy. Tudo em Python.
+Anotações e projetos do curso Data Science Para Análise Multivariada de Dados, um dos seis da Formação Cientista de Dados 4.0 da Data Science Academy. Tudo em Python.
 
 Do mesmo jeito que no [curso de matemática e estatística](https://github.com/GabrielRicardo1/Applied-Mathematics-and-Statistics-for-Data-Science-Machine-Learning-and-AI): sigo o roteiro das aulas, escrevo as técnicas com NumPy, confiro contra o statsmodels e o scikit-learn e aplico em dados de mercado. Quando o material tem um erro, ele fica documentado junto com a correção.
 
