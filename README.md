@@ -1,8 +1,10 @@
 # Análise multivariada de dados
 
+[![testes](https://github.com/GabrielRicardo1/analise-multivariada/actions/workflows/testes.yml/badge.svg)](https://github.com/GabrielRicardo1/analise-multivariada/actions/workflows/testes.yml)
+
 Anotações e projetos do curso Data Science Para Análise Multivariada de Dados, um dos seis da Formação Cientista de Dados 4.0 da Data Science Academy. Tudo em Python.
 
-Do mesmo jeito que no [curso de matemática e estatística](https://github.com/GabrielRicardo1/Applied-Mathematics-and-Statistics-for-Data-Science-Machine-Learning-and-AI): sigo o roteiro das aulas, escrevo as técnicas com NumPy, confiro contra o statsmodels e o scikit-learn e aplico em dados de mercado. Quando o material tem um erro, ele fica documentado junto com a correção.
+Do mesmo jeito que no [curso de matemática e estatística](https://github.com/GabrielRicardo1/applied-math-statistics): sigo o roteiro das aulas, escrevo as técnicas com NumPy, confiro contra o statsmodels e o scikit-learn e aplico em dados de mercado. Quando o material tem um erro, ele fica documentado junto com a correção.
 
 ## Projetos
 
@@ -78,3 +80,9 @@ python -m pytest                 # testes
 TESTES_LENTOS=1 python -m pytest # inclui os testes que treinam as redes dos projetos 9 e 10
 jupyter lab
 ```
+
+Os 85 testes, inclusive os que treinam as redes, rodam no GitHub Actions a cada push.
+
+## Licença
+
+Código sob a licença MIT. Os dados de terceiros seguem as licenças das fontes citadas.

@@ -2,7 +2,7 @@
 
 Prever a expectativa de vida de um país a partir de mortalidade, vacinação, HIV, escolaridade e outros indicadores da OMS (193 países, 2000 a 2015). O roteiro do curso passa por limpeza, outliers, ausentes, engenharia de atributos, multicolinearidade, seleção de variáveis com Random Forest e cinco versões de regressão linear (benchmark, Lasso, Ridge, Elastic Net e busca de hiperparâmetro).
 
-A base é a mesma do [projeto 6 do curso de matemática e estatística](https://github.com/GabrielRicardo1/Applied-Mathematics-and-Statistics-for-Data-Science-Machine-Learning-and-AI/tree/main/projetos/06-modelagem-estatistica), que olhou os coeficientes. Aqui a pergunta é outra: quanto o modelo erra para um país que ele nunca viu.
+A base é a mesma do [projeto 6 do curso de matemática e estatística](https://github.com/GabrielRicardo1/applied-math-statistics/tree/main/projetos/06-modelagem-estatistica), que olhou os coeficientes. Aqui a pergunta é outra: quanto o modelo erra para um país que ele nunca viu.
 
 ![Erro por etapa](figuras/erro-por-etapa.png)
 
