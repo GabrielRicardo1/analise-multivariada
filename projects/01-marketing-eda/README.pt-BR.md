@@ -1,8 +1,10 @@
 # Projeto 1: análise exploratória multivariada de clientes
 
+[English](README.md) · **Português**
+
 Base de 2.237 clientes de um varejo de alimentos, com renda, família, escolaridade, gasto em seis categorias e a resposta a seis campanhas de marketing. A pergunta: quem aceita as campanhas, e o que a área de marketing deve fazer com isso.
 
-Notebook: [analise-exploratoria-marketing.ipynb](analise-exploratoria-marketing.ipynb). Limpeza e atributos em [clientes.py](clientes.py), com testes em [test_clientes.py](test_clientes.py).
+Notebook: [marketing-eda.ipynb](marketing-eda.ipynb). Limpeza e atributos em [customers.py](customers.py), com testes em [test_customers.py](test_customers.py).
 
 ## Limpeza e escolhas
 
@@ -17,8 +19,8 @@ Na importância por impureza da Random Forest, calculada no treino como na aula,
 - Escolaridade está associada ao aceite (de 12% a 32%), mas o efeito some quando a renda entra no modelo (p = 0,67).
 - Estado civil importa mesmo com a renda constante: solteiros e viúvos têm chance 43% e 52% maior de aceitar que casados.
 
-![Aceite por decil](figuras/aceite-por-decil.png)
+![Aceite por decil](figures/acceptance-by-decile.png)
 
-![Perfil de gasto](figuras/perfil-gasto-lda.png)
+![Perfil de gasto](figures/spending-profile-lda.png)
 
-![Importância das variáveis](figuras/importancia-variaveis.png)
+![Importância das variáveis](figures/feature-importance.png)

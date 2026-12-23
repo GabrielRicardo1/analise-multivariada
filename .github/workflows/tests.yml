@@ -1,5 +1,5 @@
-# Roda todos os testes, inclusive os que treinam as redes dos projetos 9 e 10.
-name: testes
+# Runs every test, including the ones that train the networks of projects 9 and 10.
+name: tests
 
 on:
   push:
@@ -19,5 +19,5 @@ jobs:
       - run: pip install -r requirements.txt
       - run: pytest -q
         env:
-          TESTES_LENTOS: '1'
+          SLOW_TESTS: '1'
           MPLBACKEND: Agg

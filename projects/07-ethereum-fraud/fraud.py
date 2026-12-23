@@ -1,8 +1,8 @@
-"""Dados, grupos e pipeline do projeto 7 (fraude em contas Ethereum).
+"""Data, groups and pipeline for project 7 (fraud in Ethereum accounts).
 
-A base é a Ethereum Fraud Detection do Kaggle: uma linha por endereço, com
-contagens e valores das transações em ether e em tokens ERC20, e FLAG = 1
-para endereços marcados como fraude.
+The dataset is Kaggle's Ethereum Fraud Detection: one row per address, with
+counts and values of the transactions in ether and in ERC20 tokens, and
+FLAG = 1 for addresses flagged as fraud.
 """
 
 from pathlib import Path
@@ -14,115 +14,118 @@ from sklearn.metrics import precision_recall_curve
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
 
-DADOS = Path(__file__).parent / 'dados'
-IDENTIFICADORES = ['unnamed: 0', 'index', 'address']
+DATA = Path(__file__).parent / 'data'
+IDENTIFIERS = ['unnamed: 0', 'index', 'address']
 TOKENS = ['erc20 most sent token type', 'erc20_most_rec_token_type']
-ALVO = 'flag'
+TARGET = 'flag'
 
 
-def normalizar_colunas(df):
-    """Os nomes vêm com espaço no começo e maiúsculas misturadas, e o arquivo
-    de dados novos usa outra grafia. Minúsculas e sem espaço nas pontas."""
+def normalize_columns(df):
+    """The names come with a leading space and mixed case, and the new-data
+    file uses a different spelling. Lowercase, with no surrounding spaces."""
     df = df.copy()
     df.columns = [c.strip().lower() for c in df.columns]
     return df
 
 
-def carregar():
-    return normalizar_colunas(pd.read_csv(DADOS / 'transacoes_ethereum.csv.gz'))
+def load():
+    return normalize_columns(pd.read_csv(DATA / 'ethereum_transactions.csv.gz'))
 
 
-def carregar_nova_conta():
-    return normalizar_colunas(pd.read_csv(DADOS / 'nova_conta.csv'))
+def load_new_account():
+    return normalize_columns(pd.read_csv(DATA / 'new_account.csv'))
 
 
-def atributos(df):
-    """Colunas numéricas que variam, sem identificadores, alvo e os dois
-    tipos de token (texto)."""
-    fora = set(IDENTIFICADORES + TOKENS + [ALVO])
-    return [c for c in df.columns if c not in fora and df[c].nunique() > 1]
+def features(df):
+    """Numeric columns that vary, excluding identifiers, the target and the
+    two token types (text)."""
+    excluded = set(IDENTIFIERS + TOKENS + [TARGET])
+    return [c for c in df.columns if c not in excluded and df[c].nunique() > 1]
 
 
-def colunas_erc20(colunas):
-    return [c for c in colunas if c.startswith('erc20') or c == 'total erc20 tnxs']
+def erc20_columns(columns):
+    return [c for c in columns if c.startswith('erc20') or c == 'total erc20 tnxs']
 
 
-def origem_erc20(df):
-    """'ausente' quando o bloco ERC20 está vazio, 'zero' quando a conta tem
-    zero transações de token e 'com tokens' no resto."""
+def erc20_origin(df):
+    """'ausente' (missing) when the ERC20 block is empty, 'zero' when the
+    account has zero token transactions and 'com tokens' (with tokens)
+    otherwise. The labels stay in Portuguese because the notebook displays
+    them."""
     total = df['total erc20 tnxs']
     return pd.Series(np.select([total.isna(), total.eq(0)], ['ausente', 'zero'], 'com tokens'), index=df.index)
 
 
-def conta_vazia(df):
+def empty_account(df):
     return df['sent tnx'].eq(0) & df['received tnx'].eq(0)
 
 
-def grupos(df, colunas):
-    """Rótulo de grupo para a validação: linhas com atributos idênticos ficam
-    juntas, e o mesmo endereço repetido também. Junta as duas relações com
-    union-find."""
+def groups(df, columns):
+    """Group label for validation: rows with identical features stay
+    together, and so does the same address when it repeats. Merges the two
+    relations with union-find."""
     n = len(df)
-    pai = np.arange(n)
+    parent = np.arange(n)
 
-    def raiz(i):
-        while pai[i] != i:
-            pai[i] = pai[pai[i]]
-            i = pai[i]
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
         return i
 
-    chaves = [pd.util.hash_pandas_object(df[colunas], index=False).to_numpy(), df['address'].to_numpy()]
-    for chave in chaves:
-        primeiro = {}
-        for i, k in enumerate(chave):
-            if k in primeiro:
-                a, b = raiz(i), raiz(primeiro[k])
-                pai[a] = b
+    keys = [pd.util.hash_pandas_object(df[columns], index=False).to_numpy(), df['address'].to_numpy()]
+    for key in keys:
+        first = {}
+        for i, k in enumerate(key):
+            if k in first:
+                a, b = root(i), root(first[k])
+                parent[a] = b
             else:
-                primeiro[k] = i
-    return np.array([raiz(i) for i in range(n)])
+                first[k] = i
+    return np.array([root(i) for i in range(n)])
 
 
-class SelecionaColunas(BaseEstimator, TransformerMixin):
-    def __init__(self, colunas=None):
-        self.colunas = colunas
+class SelectColumns(BaseEstimator, TransformerMixin):
+    def __init__(self, columns=None):
+        self.columns = columns
 
     def fit(self, X, y=None):
         return self
 
     def transform(self, X):
-        return normalizar_colunas(X)[list(self.colunas)]
+        return normalize_columns(X)[list(self.columns)]
 
 
-class ERC20AusenteComoZero(BaseEstimator, TransformerMixin):
-    """Na base, o bloco ERC20 vazio só aparece em fraudes e o zero só em
-    contas legítimas: é a forma como cada classe foi coletada, não o
-    comportamento da conta. Trocar o vazio por zero tira esse atalho do
-    modelo."""
+class ERC20MissingAsZero(BaseEstimator, TransformerMixin):
+    """In this dataset, the empty ERC20 block shows up only in frauds and the
+    zero only in legitimate accounts: it reflects how each class was
+    collected, not how the account behaves. Replacing the empty block with
+    zero takes this shortcut away from the model."""
 
     def fit(self, X, y=None):
-        self.colunas_ = colunas_erc20(X.columns)
+        self.columns_ = erc20_columns(X.columns)
         return self
 
     def transform(self, X):
         X = X.copy()
-        X[self.colunas_] = X[self.colunas_].fillna(0)
+        X[self.columns_] = X[self.columns_].fillna(0)
         return X
 
 
-def montar_modelo(colunas, neutralizar_erc20=True, **params):
-    passos = [('colunas', SelecionaColunas(colunas))]
-    if neutralizar_erc20:
-        passos.append(('erc20', ERC20AusenteComoZero()))
-    padrao = dict(n_estimators=300, learning_rate=0.05, max_depth=5, subsample=0.9,
-                  colsample_bytree=0.8, random_state=42, n_jobs=4, eval_metric='aucpr')
-    passos.append(('xgb', XGBClassifier(**{**padrao, **params})))
-    return Pipeline(passos)
+def build_model(columns, neutralize_erc20=True, **params):
+    steps = [('columns', SelectColumns(columns))]
+    if neutralize_erc20:
+        steps.append(('erc20', ERC20MissingAsZero()))
+    defaults = dict(n_estimators=300, learning_rate=0.05, max_depth=5, subsample=0.9,
+                    colsample_bytree=0.8, random_state=42, n_jobs=4, eval_metric='aucpr')
+    steps.append(('xgb', XGBClassifier(**{**defaults, **params})))
+    return Pipeline(steps)
 
 
-def limiar_por_recall(y, prob, recall_minimo):
-    """Maior limiar que ainda atinge o recall pedido: o de maior precisão
-    entre os que pegam pelo menos essa fração das fraudes."""
-    precisao, recall, limiares = precision_recall_curve(y, prob)
-    ok = recall[:-1] >= recall_minimo
-    return limiares[ok].max()
+def threshold_for_recall(y, prob, min_recall):
+    """Highest threshold that still reaches the requested recall: the one
+    with the best precision among those that catch at least that share of
+    the frauds."""
+    precision, recall, thresholds = precision_recall_curve(y, prob)
+    ok = recall[:-1] >= min_recall
+    return thresholds[ok].max()

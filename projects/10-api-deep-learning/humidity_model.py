@@ -1,10 +1,10 @@
-"""Treino e carga do modelo servido pela API.
+"""Training and loading of the model served by the API.
 
-O modelo é a rede do projeto 9 com o alvo padronizado, treinada com os 124
-meses. Salva dois arquivos: a rede (formato .keras) e um joblib com a ordem
-dos atributos, a padronização dos atributos e a do alvo. A ordem fica salva
-junto com o modelo, e a API monta a entrada por nome, não pela ordem em que
-os campos chegam.
+The model is the project 9 network with the standardized target, trained on
+all 124 months. It saves two files: the network (.keras format) and a joblib
+with the feature order, the feature scaling and the target scaling. The order
+is saved together with the model, and the API builds the input by name, not by
+the order in which the fields arrive.
 """
 
 import os
@@ -17,54 +17,55 @@ os.environ.setdefault('TF_CPP_MIN_LOG_LEVEL', '3')
 import joblib
 import numpy as np
 
-PROJETO_9 = Path(__file__).resolve().parent.parent / '09-deep-learning-umidade'
-sys.path.append(str(PROJETO_9))
-import umidade as um  # noqa: E402
+PROJECT_9 = Path(__file__).resolve().parent.parent / '09-deep-learning-humidity'
+sys.path.append(str(PROJECT_9))
+import humidity as um  # noqa: E402
 
-PASTA = Path(__file__).parent / 'modelos'
+MODEL_DIR = Path(__file__).parent / 'models'
 
 
-def treinar_e_salvar(pasta=PASTA, epocas=500, paciencia=30, seed=0):
-    df = um.carregar()
-    rede = um.Rede(padronizar_alvo=True, epocas=epocas, paciencia=paciencia, seed=seed)
-    rede.fit(df[um.ATRIBUTOS], df[um.ALVO])
-    pasta = Path(pasta)
-    pasta.mkdir(parents=True, exist_ok=True)
-    rede.rede_.save(pasta / 'rede.keras')
+def train_and_save(model_dir=MODEL_DIR, epochs=500, patience=30, seed=0):
+    df = um.load()
+    network = um.Network(standardize_target=True, epochs=epochs, patience=patience, seed=seed)
+    network.fit(df[um.FEATURES], df[um.TARGET])
+    model_dir = Path(model_dir)
+    model_dir.mkdir(parents=True, exist_ok=True)
+    network.network_.save(model_dir / 'rede.keras')
     joblib.dump({
-        'atributos': list(um.ATRIBUTOS),
-        'escala_x': rede.escala_x_,
-        'media_y': rede.media_y_,
-        'desvio_y': rede.desvio_y_,
+        'features': list(um.FEATURES),
+        'x_scaler': network.x_scaler_,
+        'y_mean': network.y_mean_,
+        'y_std': network.y_std_,
+        # these two keys go out as-is in the /saude response
         'meses_de_treino': len(df),
         'treinado_em': datetime.now().isoformat(timespec='seconds'),
-    }, pasta / 'preprocessamento.joblib')
-    return rede
+    }, model_dir / 'preprocessamento.joblib')
+    return network
 
 
-class ModeloServido:
-    """O que a API usa: carrega os dois arquivos e prevê a partir de uma
-    matriz já na ordem de self.atributos."""
+class ServedModel:
+    """What the API uses: loads the two files and predicts from a matrix
+    already in the order of self.features."""
 
-    def __init__(self, pasta=PASTA):
-        pasta = Path(pasta)
-        for nome in ('rede.keras', 'preprocessamento.joblib'):
-            if not (pasta / nome).exists():
-                raise FileNotFoundError(f'{pasta / nome} não existe; rode python modelo_umidade.py')
+    def __init__(self, model_dir=MODEL_DIR):
+        model_dir = Path(model_dir)
+        for name in ('rede.keras', 'preprocessamento.joblib'):
+            if not (model_dir / name).exists():
+                raise FileNotFoundError(f'{model_dir / name} não existe; rode python humidity_model.py')
         import keras
-        self.rede = keras.models.load_model(pasta / 'rede.keras')
-        meta = joblib.load(pasta / 'preprocessamento.joblib')
-        self.atributos = meta['atributos']
-        self.escala_x = meta['escala_x']
-        self.media_y = meta['media_y']
-        self.desvio_y = meta['desvio_y']
+        self.network = keras.models.load_model(model_dir / 'rede.keras')
+        meta = joblib.load(model_dir / 'preprocessamento.joblib')
+        self.features = meta['features']
+        self.x_scaler = meta['x_scaler']
+        self.y_mean = meta['y_mean']
+        self.y_std = meta['y_std']
         self.info = {k: meta[k] for k in ('meses_de_treino', 'treinado_em')}
 
-    def prever(self, matriz):
-        z = self.rede.predict(self.escala_x.transform(np.asarray(matriz, float)), verbose=0).ravel()
-        return z * self.desvio_y + self.media_y
+    def predict(self, matrix):
+        z = self.network.predict(self.x_scaler.transform(np.asarray(matrix, float)), verbose=0).ravel()
+        return z * self.y_std + self.y_mean
 
 
 if __name__ == '__main__':
-    treinar_e_salvar()
-    print('modelo salvo em', PASTA)
+    train_and_save()
+    print('model saved to', MODEL_DIR)

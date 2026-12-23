@@ -1,8 +1,10 @@
 # Projeto 2: seleção de modelos com dados anonimizados
 
+[English](README.md) · **Português**
+
 Base de 11.500 registros com 178 variáveis anonimizadas e um alvo binário com 20% de positivos. O roteiro do curso compara regressão logística, Naive Bayes, XGBoost e Random Forest, com undersampling, otimização de hiperparâmetros, escolha do modelo e uso num registro novo.
 
-Notebook: [selecao-de-modelos.ipynb](selecao-de-modelos.ipynb). Atributos, divisão e bootstrap em [sinais.py](sinais.py), com testes em [test_sinais.py](test_sinais.py).
+Notebook: [model-selection.ipynb](model-selection.ipynb). Atributos, divisão e bootstrap em [signals.py](signals.py), com testes em [test_signals.py](test_signals.py).
 
 ## O que os dados são
 
@@ -10,7 +12,7 @@ As 178 colunas são medidas seguidas de um sinal: cada uma tem correlação de 0
 
 As médias das duas classes são iguais coluna a coluna. O desvio de cada coluna é cerca de cinco vezes maior na classe positiva (341 contra 69, em média), e o desvio mediano de um trecho, seis vezes (277 contra 45). O que separa as classes é o tamanho da oscilação.
 
-![Média e desvio por classe](figuras/media-e-desvio.png)
+![Média e desvio por classe](figures/mean-and-std.png)
 
 ## Resultados
 
@@ -29,7 +31,7 @@ As médias das duas classes são iguais coluna a coluna. O desvio de cada coluna
 - Modelo final: a Random Forest nos 5 atributos, empatada com o XGBoost de 178 colunas pelo bootstrap. No teste: AUC de 0,994, recall de 95%, precisão de 92%. Cada registro original foi cortado em 23 trechos e a base não traz o identificador do registro, então trechos do mesmo registro caem no treino e no teste, e essas métricas devem ser otimistas para registros novos.
 - No material: divisão sem semente (o treino gravado e o carregado têm tamanhos diferentes), uma "otimização de hiperparâmetros" que só troca o solver e um texto de escolha final com números que não batem com as saídas.
 
-![Curvas ROC](figuras/curvas-roc.png)
+![Curvas ROC](figures/roc-curves.png)
 
 ## Referências
 

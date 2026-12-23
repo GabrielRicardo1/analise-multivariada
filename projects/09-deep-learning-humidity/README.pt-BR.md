@@ -1,20 +1,22 @@
 # Projeto 9: rede neural para a umidade de uma lavoura
 
+[English](README.md) · **Português**
+
 Base de 124 meses (dezembro de 2012 a março de 2023) com dez medidas da lavoura, como índice de vegetação, nutrientes, radiação solar e precipitação, e a umidade como alvo. O roteiro do curso tira a data, divide os meses 80/20 ao acaso, padroniza os atributos e treina uma rede densa (64, 32 e 16 neurônios, com dropout) por até 100 épocas. O modelo vai para a API do [projeto 10](../10-api-deep-learning).
 
-Notebook: [deep-learning-umidade.ipynb](deep-learning-umidade.ipynb). Dados, rede e janelas de avaliação em [umidade.py](umidade.py), com testes em [test_umidade.py](test_umidade.py) (os que treinam rede rodam com `TESTES_LENTOS=1`).
+Notebook: [deep-learning-humidity.ipynb](deep-learning-humidity.ipynb). Dados, rede e janelas de avaliação em [humidity.py](humidity.py), com testes em [test_humidity.py](test_humidity.py) (os que treinam rede rodam com `SLOW_TESTS=1`).
 
 ## A rede da aula erra mais que uma constante
 
 A base não informa a unidade da umidade (os valores vão de 61,6 a 82,5, com desvio de 4,4), então os erros abaixo estão em pontos de umidade. Na divisão da aula, com 20% dos meses sorteados para teste, a rede erra 9,55 em média (o material mostra 9,33); prever sempre a média do treino erra 3,91. O alvo, perto de 72, não foi padronizado: a rede começa prevendo perto de zero, com perda de 5.161 na primeira época, e 100 épocas não bastam para chegar ao nível da umidade. Padronizando o alvo, o erro cai para 3,77, praticamente o da média.
 
-![Curva de treino](figuras/curva-de-treino.png)
+![Curva de treino](figures/training-curve.png)
 
 ## Avaliação no tempo
 
 Em cinco janelas que avançam no tempo (treina com tudo até a origem, testa nos 12 meses seguintes, de abril de 2018 a março de 2023), as redes com três sementes cada:
 
-![MAE médio por modelo](figuras/avaliacao-no-tempo.png)
+![MAE médio por modelo](figures/evaluation-over-time.png)
 
 | previsão | MAE médio nas 5 janelas |
 |---|---|

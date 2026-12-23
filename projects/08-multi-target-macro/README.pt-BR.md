@@ -1,8 +1,10 @@
 # Projeto 8: vários indicadores macroeconômicos com regressão multi-target
 
+[English](README.md) · **Português**
+
 No curso: prever PIB, inflação e desemprego ao mesmo tempo a partir de juros, câmbio e produção industrial, numa base fictícia de 1.000 linhas, com um `MultiOutputRegressor` de Random Forest. A ideia anunciada é que o modelo conjunto aproveite a correlação entre os indicadores.
 
-Notebook: [multi-target-macro.ipynb](multi-target-macro.ipynb). Geração da base do curso, regressão multivariada, previsão condicional, janela expansiva e teste de Diebold-Mariano em [multialvo.py](multialvo.py), com testes em [test_multialvo.py](test_multialvo.py).
+Notebook: [multi-target-macro.ipynb](multi-target-macro.ipynb). Geração da base do curso, regressão multivariada, previsão condicional, janela expansiva e teste de Diebold-Mariano em [multitarget.py](multitarget.py), com testes em [test_multitarget.py](test_multitarget.py).
 
 ## Parte 1: a base do curso
 
@@ -22,9 +24,9 @@ A fórmula que gera os dados está no material, então dá para saber o erro mí
 - A correlação de 0,89 a 0,94 entre os alvos vem toda dos atributos: os resíduos não têm correlação (Bartlett, p = 0,91). Não há o que um modelo conjunto aproveitar.
 - Numa versão simulada com ruídos correlacionados (0,8), prever junto continua igual a prever separado. O ganho só aparece quando um alvo já é conhecido: saber a inflação corta 64% do erro quadrático do PIB, pela média condicional da normal multivariada.
 
-![Erro acima do mínimo possível](figuras/erro-acima-do-oraculo.png)
+![Erro acima do mínimo possível](figures/error-above-oracle.png)
 
-![Correlação dos alvos e dos resíduos](figuras/correlacao-alvos-e-residuos.png)
+![Correlação dos alvos e dos resíduos](figures/target-and-residual-correlation.png)
 
 ## Parte 2: séries do Banco Central
 
@@ -36,7 +38,7 @@ IPCA, IBC-Br (prévia mensal do PIB) e dólar, mais a Selic como atributo, de 20
 - Os choques do mesmo mês têm correlação de no máximo 0,22. Condicionar no câmbio e na Selic já observados não muda o IPCA, e o pequeno ganho na atividade vem só dos meses da pandemia.
 - Em nível, as séries têm correlação alta por tendência; em variação mensal, os alvos ficam entre -0,26 e 0,07.
 
-![Previsão com dados do Banco Central](figuras/previsao-bcb.png)
+![Previsão com dados do Banco Central](figures/bcb-forecast.png)
 
 ## Referências
 

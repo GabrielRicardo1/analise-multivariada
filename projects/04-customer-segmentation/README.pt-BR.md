@@ -1,8 +1,10 @@
 # Projeto 4: segmentação da base de assinantes
 
+[English](README.md) · **Português**
+
 Base fictícia de 99 assinantes com idade, gasto mensal, tempo de assinatura, taxa de uso, chamados no suporte e cancelamento. O roteiro do curso: tratar outliers, olhar a correlação, padronizar, escolher k pelo cotovelo e pela silhueta, rodar o K-means e interpretar os grupos para orientar campanhas de marketing.
 
-Notebook: [segmentacao-de-clientes.ipynb](segmentacao-de-clientes.ipynb). K-means, silhueta, estatística gap e a decomposição dentro/entre grupos em [segmentacao.py](segmentacao.py), escritos com NumPy e conferidos contra o scikit-learn em [test_segmentacao.py](test_segmentacao.py).
+Notebook: [customer-segmentation.ipynb](customer-segmentation.ipynb). K-means, silhueta, estatística gap e a decomposição dentro/entre grupos em [segmentation.py](segmentation.py), escritos com NumPy e conferidos contra o scikit-learn em [test_segmentation.py](test_segmentation.py).
 
 ## Quantos grupos
 
@@ -18,7 +20,7 @@ O BIC escolhe 5 porque um componente pega só os 19 clientes com zero chamado, c
 
 Olhando os dados, são três grupos de exatamente 33 clientes, que no arquivo aparecem em blocos contínuos de linhas. É uma base simulada com três perfis.
 
-![Os três grupos](figuras/tres-grupos.png)
+![Os três grupos](figures/three-groups.png)
 
 ## Resultados
 
@@ -28,7 +30,7 @@ Olhando os dados, são três grupos de exatamente 33 clientes, que no arquivo ap
 - A versão com 4 grupos só separa 7 clientes com muitos chamados.
 - No material: o comentário fala em 1,5 IQR e o código usa 2,5; o filtro inclui `Cancelou`; os 6 "outliers" são só clientes com 5 ou mais chamados; e as médias por grupo são calculadas sem essas linhas, embora o agrupamento use todas.
 
-![Correlação total e dentro dos grupos](figuras/correlacao-total-e-intra.png)
+![Correlação total e dentro dos grupos](figures/total-and-within-correlation.png)
 
 | grupo | perfil | cancelamento |
 |---|---|---|
@@ -36,7 +38,7 @@ Olhando os dados, são três grupos de exatamente 33 clientes, que no arquivo ap
 | 1 | 39 anos, R$ 690, 15 meses, uso de 62% | 55% |
 | 2 | 55 anos, R$ 924, 20 meses, uso de 90% | 91% |
 
-![Perfil e cancelamento por grupo](figuras/perfil-e-cancelamento.png)
+![Perfil e cancelamento por grupo](figures/profile-and-churn.png)
 
 ## Referências
 

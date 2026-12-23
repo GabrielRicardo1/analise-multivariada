@@ -1,10 +1,10 @@
-"""Exemplo de chamada à API rodando localmente (python api.py)."""
+"""Example call to the API running locally (python api.py)."""
 
 import requests
 
 URL = 'http://127.0.0.1:5000'
 
-registro = {
+record = {
     'indice_vegetacao': 354,
     'capacidade_solo': 684,
     'concentracao_co2': 3736.3,
@@ -19,5 +19,5 @@ registro = {
 
 if __name__ == '__main__':
     print(requests.get(f'{URL}/saude', timeout=10).json())
-    resposta = requests.post(f'{URL}/prever', json=[registro], timeout=10)
-    print(resposta.status_code, resposta.json())
+    response = requests.post(f'{URL}/prever', json=[record], timeout=10)
+    print(response.status_code, response.json())

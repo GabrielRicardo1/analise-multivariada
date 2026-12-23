@@ -9,7 +9,7 @@ matplotlib
 seaborn
 jupyter
 pytest
-# só para os projetos 9 e 10
+# only for projects 9 and 10
 tensorflow
 flask
 requests

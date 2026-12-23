@@ -1,12 +1,14 @@
 # Projeto 10: API para servir a rede do projeto 9
 
-O roteiro do curso é um `app.py` em Flask que carrega o modelo e o padronizador salvos no [projeto 9](../09-deep-learning-umidade) e expõe uma rota `/predict`, mais um `cliente.py` que manda um registro em JSON. Refiz os dois, com o modelo treinado de novo a partir do projeto 9 em vez de reaproveitar o `.keras` do material.
+[English](README.md) · **Português**
 
-- [modelo_umidade.py](modelo_umidade.py): treina a rede do projeto 9 (alvo padronizado) com os 124 meses e salva em `modelos/` a rede (`.keras`) e um joblib com a ordem dos atributos e as duas padronizações;
+O roteiro do curso é um `app.py` em Flask que carrega o modelo e o padronizador salvos no [projeto 9](../09-deep-learning-humidity) e expõe uma rota `/predict`, mais um `cliente.py` que manda um registro em JSON. Refiz os dois, com o modelo treinado de novo a partir do projeto 9 em vez de reaproveitar o `.keras` do material.
+
+- [humidity_model.py](humidity_model.py): treina a rede do projeto 9 (alvo padronizado) com os 124 meses e salva em `models/` a rede (`.keras`) e um joblib com a ordem dos atributos e as duas padronizações;
 - [api.py](api.py): `GET /saude` e `POST /prever`;
-- [cliente.py](cliente.py): exemplo de chamada;
-- [test_api.py](test_api.py): testes com o cliente de teste do Flask, sem subir servidor. As rotas são testadas com um modelo linear no lugar da rede; um teste a mais, com `TESTES_LENTOS=1`, treina a rede, salva, carrega e confere a previsão pela API;
-- [demonstracao-api.ipynb](demonstracao-api.ipynb): as rotas funcionando e as diferenças para a aula.
+- [client.py](client.py): exemplo de chamada;
+- [test_api.py](test_api.py): testes com o cliente de teste do Flask, sem subir servidor. As rotas são testadas com um modelo linear no lugar da rede; um teste a mais, com `SLOW_TESTS=1`, treina a rede, salva, carrega e confere a previsão pela API;
+- [api-demo.ipynb](api-demo.ipynb): as rotas funcionando e as diferenças para a aula.
 
 ## Entrada, erros e artefatos
 
@@ -17,9 +19,9 @@ Entrada inválida recebe 400 com a lista do que está errado (campo faltando, ca
 ## Como rodar
 
 ```
-python modelo_umidade.py   # treina e salva em modelos/
+python humidity_model.py   # treina e salva em models/
 python api.py              # sobe em http://127.0.0.1:5000
-python cliente.py          # em outro terminal
+python client.py           # em outro terminal
 ```
 
 Exemplo:
@@ -34,7 +36,7 @@ POST /prever
 200 {"umidade_prevista": [72.15]}
 ```
 
-O modelo servido é a rede porque o projeto é sobre servir um modelo Keras. Pelo projeto 9, ela perde para as previsões pela estação. Para usar a previsão, eu serviria a climatologia, que erra quase o mesmo que repetir o mesmo mês do ano anterior (3,15 contra 3,06) e não depende de um único ano; bastaria trocar o que `ModeloServido` carrega, sem mudar as rotas.
+O modelo servido é a rede porque o projeto é sobre servir um modelo Keras. Pelo projeto 9, ela perde para as previsões pela estação. Para usar a previsão, eu serviria a climatologia, que erra quase o mesmo que repetir o mesmo mês do ano anterior (3,15 contra 3,06) e não depende de um único ano; bastaria trocar o que `ServedModel` carrega, sem mudar as rotas.
 
 ## Referências
 

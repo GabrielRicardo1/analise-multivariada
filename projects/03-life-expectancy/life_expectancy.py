@@ -1,8 +1,9 @@
-"""Dados, limpeza e peças de modelo do projeto 3.
+"""Data, cleaning and model pieces for project 3.
 
-A base é a de expectativa de vida da OMS (193 países, 2000 a 2015) que o curso
-de matemática e estatística já tinha usado no projeto 6. Aqui ficam a leitura
-com os nomes do curso, a limpeza do material (para comparar) e a minha.
+The data is the WHO life expectancy dataset (193 countries, 2000 to 2015)
+that the mathematics and statistics course had already used in project 6.
+This module holds the loading with the course's column names, the course
+material's cleaning (for comparison) and mine.
 """
 
 from pathlib import Path
@@ -15,10 +16,10 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import GroupShuffleSplit
 from sklearn.preprocessing import FunctionTransformer
 
-DADOS = Path(__file__).parent / 'dados'
+DATA = Path(__file__).parent / 'data'
 
-# nome no arquivo (com os espaços originais) -> nome usado no curso
-COLUNAS = {
+# name in the file (with the original spaces) -> name used in the course
+COLUMNS = {
     'Country': 'country', 'Life expectancy ': 'life_expectancy', 'Year': 'year', 'Status': 'status',
     'Adult Mortality': 'adult_mortality', 'infant deaths': 'inf_death', 'Alcohol': 'alcohol',
     'Hepatitis B': 'hepatitisB', 'Measles ': 'measles', ' BMI ': 'bmi', 'Polio': 'polio',
@@ -27,14 +28,15 @@ COLUNAS = {
     'Schooling': 'school', ' Population': 'population',
 }
 
-# as seis variáveis que o curso leva para o modelo, na ordem do novos_dados.csv
-VARIAVEIS_CURSO = ['hiv', 'adult_mortality', 'school', 'thinness_till19', 'lifestyle', 'diphtheria']
+# the six variables the course takes to the model, in the order of new_data.csv
+COURSE_FEATURES = ['hiv', 'adult_mortality', 'school', 'thinness_till19', 'lifestyle', 'diphtheria']
 
-# colunas onde um dígito perdido aparece (ver fora_da_escala)
-COLUNAS_ESCALA = ['adult_mortality', 'bmi', 'diphtheria', 'polio', 'hepatitisB',
-                  'thinness_till19', 'thinness_till9', 'school']
+# columns where a dropped digit shows up (see off_scale)
+SCALE_COLUMNS = ['adult_mortality', 'bmi', 'diphtheria', 'polio', 'hepatitisB',
+                 'thinness_till19', 'thinness_till9', 'school']
 
-DICIONARIO = {
+# descriptions stay in Portuguese: the notebook displays them as a table
+DATA_DICTIONARY = {
     'country': 'País.',
     'life_expectancy': 'Expectativa de vida ao nascer, em anos. Variável alvo.',
     'year': 'Ano, de 2000 a 2015.',
@@ -58,129 +60,134 @@ DICIONARIO = {
 }
 
 
-def carregar_bruto():
-    return pd.read_csv(DADOS / 'expectativa_vida.csv')
+def load_raw():
+    return pd.read_csv(DATA / 'life_expectancy.csv')
 
 
-def carregar():
-    """A base com as 19 colunas que o curso usa, já renomeadas."""
-    bruto = carregar_bruto()
-    return bruto[list(COLUNAS)].rename(columns=COLUNAS)
+def load():
+    """The data with the 19 columns the course uses, already renamed."""
+    raw = load_raw()
+    return raw[list(COLUMNS)].rename(columns=COLUMNS)
 
 
-def filtro_iqr(df, colunas, k=1.5):
-    """True nas linhas sem valor fora de [Q1 - k*IQR, Q3 + k*IQR] em nenhuma
-    das colunas. Ausente não conta como outlier, como no material."""
-    q1, q3 = df[colunas].quantile(0.25), df[colunas].quantile(0.75)
+def iqr_filter(df, columns, k=1.5):
+    """True for rows with no value outside [Q1 - k*IQR, Q3 + k*IQR] in any of
+    the columns. A missing value does not count as an outlier, as in the
+    course material."""
+    q1, q3 = df[columns].quantile(0.25), df[columns].quantile(0.75)
     iqr = q3 - q1
-    fora = (df[colunas] < q1 - k * iqr) | (df[colunas] > q3 + k * iqr)
-    return ~fora.any(axis=1)
+    outside = (df[columns] < q1 - k * iqr) | (df[columns] > q3 + k * iqr)
+    return ~outside.any(axis=1)
 
 
-def preparar_curso(df):
-    """A limpeza do material, passo a passo: corta outliers pelo IQR em seis
-    colunas, preenche ausentes com a mediana (da base inteira), descarta o
-    que sobrou com ausente e cria o lifestyle."""
-    colunas = ['population', 'hepatitisB', 'gdp', 'total_expenditure', 'alcohol', 'school']
-    d = df[filtro_iqr(df, colunas)].copy()
-    for c in colunas:
+def prepare_like_course(df):
+    """The course material's cleaning, step by step: cuts outliers by IQR in
+    six columns, fills missing values with the median (of the whole data),
+    drops whatever is still missing and creates lifestyle."""
+    columns = ['population', 'hepatitisB', 'gdp', 'total_expenditure', 'alcohol', 'school']
+    d = df[iqr_filter(df, columns)].copy()
+    for c in columns:
         d[c] = d[c].fillna(d[c].median())
     d = d.dropna()
     d['lifestyle'] = d['bmi'] * d['alcohol']
     return d
 
 
-def fora_da_escala(df, coluna, grupo='country', fator=5):
-    """True nos valores mais de `fator` vezes acima ou abaixo da mediana do
-    próprio país. É o mesmo critério do projeto 6: pega o dígito perdido (a
-    mortalidade adulta do Brasil vai de 172 para 17 e volta para 163)."""
-    razao = df[coluna] / df.groupby(grupo)[coluna].transform('median')
-    return (razao > fator) | (razao < 1 / fator)
+def off_scale(df, column, group='country', factor=5):
+    """True for values more than `factor` times above or below the country's
+    own median. Same criterion as in project 6: it catches the dropped digit
+    (Brazil's adult mortality goes from 172 to 17 and back to 163)."""
+    ratio = df[column] / df.groupby(group)[column].transform('median')
+    return (ratio > factor) | (ratio < 1 / factor)
 
 
-def limpar(df):
-    """Troca por ausente o que é erro de registro, sem apagar linha:
-    valores fora da escala do país, o álcool de 0,01 e a escolaridade zero.
-    Linhas sem o alvo saem. Devolve a base limpa e quantos valores mudaram
-    por coluna."""
+def clean(df):
+    """Replaces recording errors with missing values, without deleting rows:
+    values off the country's scale, the alcohol of 0.01 and zero schooling.
+    Rows without the target are dropped. Returns the clean data and how many
+    values changed per column."""
     d = df.dropna(subset=['life_expectancy']).reset_index(drop=True).copy()
-    trocas = {}
-    for c in COLUNAS_ESCALA:
-        m = fora_da_escala(d, c)
-        trocas[c] = int(m.sum())
+    replaced = {}
+    for c in SCALE_COLUMNS:
+        m = off_scale(d, c)
+        replaced[c] = int(m.sum())
         d.loc[m, c] = np.nan
     m = d['alcohol'] <= 0.01
-    trocas['alcohol'] = int(m.sum())
+    replaced['alcohol'] = int(m.sum())
     d.loc[m, 'alcohol'] = np.nan
     m = d['school'] == 0
-    trocas['school'] += int(m.sum())
+    replaced['school'] += int(m.sum())
     d.loc[m, 'school'] = np.nan
     d['lifestyle'] = d['bmi'] * d['alcohol']
-    return d, pd.Series(trocas, name='valores trocados por ausente')
+    # the Series name stays in Portuguese because the notebook displays it
+    return d, pd.Series(replaced, name='valores trocados por ausente')
 
 
-def dividir_por_pais(df, teste=0.2, seed=0, grupo='country'):
-    """Índices de treino e teste com cada país inteiro de um lado só."""
-    gss = GroupShuffleSplit(n_splits=1, test_size=teste, random_state=seed)
-    tr, te = next(gss.split(df, groups=df[grupo]))
+def split_by_country(df, test=0.2, seed=0, group='country'):
+    """Train and test indices with each country entirely on one side."""
+    gss = GroupShuffleSplit(n_splits=1, test_size=test, random_state=seed)
+    tr, te = next(gss.split(df, groups=df[group]))
     return df.index[tr], df.index[te]
 
 
-def metricas(y, p):
+def metrics(y, p):
     return {'rmse': float(np.sqrt(mean_squared_error(y, p))),
             'mae': float(mean_absolute_error(y, p)),
             'r2': float(r2_score(y, p))}
 
 
 def vif(df):
-    """1 / (1 - R²) da regressão de cada coluna em todas as outras."""
+    """1 / (1 - R²) of the regression of each column on all the others."""
     X = np.c_[np.ones(len(df)), df.to_numpy(float)]
-    saida = {}
+    out = {}
     for j, c in enumerate(df.columns, start=1):
-        outras = np.delete(X, j, axis=1)
-        coef = np.linalg.lstsq(outras, X[:, j], rcond=None)[0]
-        resid = X[:, j] - outras @ coef
-        saida[c] = 1 / (resid.var() / X[:, j].var())
-    return pd.Series(saida)
+        others = np.delete(X, j, axis=1)
+        coef = np.linalg.lstsq(others, X[:, j], rcond=None)[0]
+        resid = X[:, j] - others @ coef
+        out[c] = 1 / (resid.var() / X[:, j].var())
+    return pd.Series(out)
 
 
 def log_hiv():
-    """Etapa de pipeline que troca hiv por log(hiv) e deixa o resto igual.
-    Recebe as colunas do novos_dados.csv do jeito que vêm."""
+    """Pipeline step that replaces hiv with log(hiv) and leaves the rest as is.
+    Takes the columns of new_data.csv the way they come."""
     return ColumnTransformer([('log', FunctionTransformer(np.log, feature_names_out='one-to-one'), ['hiv'])],
                              remainder='passthrough', verbose_feature_names_out=False)
 
 
-class SelecaoPorCorrelacao(BaseEstimator, TransformerMixin):
-    """O primeiro filtro do curso como etapa de pipeline: fica com as colunas
-    cuja correlação com o alvo é pelo menos `limiar` em módulo. Calculada só
-    com o que chega no fit, ou seja, só com o treino de cada dobra."""
+class CorrelationSelector(BaseEstimator, TransformerMixin):
+    """The course's first filter as a pipeline step: keeps the columns whose
+    correlation with the target is at least `threshold` in absolute value.
+    Computed only with what reaches fit, that is, only with the training part
+    of each fold."""
 
-    def __init__(self, limiar=0.3):
-        self.limiar = limiar
+    def __init__(self, threshold=0.3):
+        self.threshold = threshold
 
     def fit(self, X, y):
         X = pd.DataFrame(X)
         r = X.apply(lambda col: pd.Series(col).corr(pd.Series(np.asarray(y), index=X.index)))
-        self.colunas_ = list(r.index[r.abs() >= self.limiar])
+        self.columns_ = list(r.index[r.abs() >= self.threshold])
         return self
 
     def transform(self, X):
-        return pd.DataFrame(X)[self.colunas_]
+        return pd.DataFrame(X)[self.columns_]
 
     def get_feature_names_out(self, input_features=None):
-        return np.array(self.colunas_, dtype=object)
+        return np.array(self.columns_, dtype=object)
 
 
-def fora_do_dominio(novos, treino, q=(0.01, 0.99)):
-    """Para cada valor novo, onde ele cai na distribuição do treino (percentil)
-    e se fica fora da faixa entre os quantis q."""
-    linhas = []
-    for c in novos.columns:
-        ref = treino[c].dropna()
+def out_of_domain(new, train, q=(0.01, 0.99)):
+    """For each new value, where it falls in the training distribution
+    (percentile) and whether it lies outside the range between the q
+    quantiles. The column labels stay in Portuguese because the notebook
+    displays the table."""
+    rows = []
+    for c in new.columns:
+        ref = train[c].dropna()
         lo, hi = ref.quantile(q[0]), ref.quantile(q[1])
-        for i, v in novos[c].items():
-            linhas.append({'linha': i, 'variavel': c, 'valor': v,
-                           'percentil': float((ref < v).mean() * 100),
-                           'faixa_treino': f'{lo:.3g} a {hi:.3g}', 'fora': bool(v < lo or v > hi)})
-    return pd.DataFrame(linhas)
+        for i, v in new[c].items():
+            rows.append({'linha': i, 'variavel': c, 'valor': v,
+                         'percentil': float((ref < v).mean() * 100),
+                         'faixa_treino': f'{lo:.3g} a {hi:.3g}', 'fora': bool(v < lo or v > hi)})
+    return pd.DataFrame(rows)
