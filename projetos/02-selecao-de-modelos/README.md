@@ -8,7 +8,7 @@ Notebook: [selecao-de-modelos.ipynb](selecao-de-modelos.ipynb). Atributos, divis
 
 As 178 colunas são medidas seguidas de um sinal: cada uma tem correlação de 0,94 com a vizinha, e as linhas desenhadas em ordem são ondas. A estrutura é a da base pública Epileptic Seizure Recognition (UCI): trechos de 1 segundo de eletroencefalograma, com a classe positiva sendo crise epiléptica.
 
-As médias das duas classes são iguais coluna a coluna; o desvio da classe positiva é cerca de seis vezes maior. A informação está no tamanho da oscilação, não na posição da onda.
+As médias das duas classes são iguais coluna a coluna. O desvio de cada coluna é cerca de cinco vezes maior na classe positiva (341 contra 69, em média), e o desvio mediano de um trecho, seis vezes (277 contra 45). O que separa as classes é o tamanho da oscilação.
 
 ![Média e desvio por classe](figuras/media-e-desvio.png)
 
@@ -26,10 +26,8 @@ As médias das duas classes são iguais coluna a coluna; o desvio da classe posi
 - A regressão logística da aula fica no nível de um sorteio porque nenhuma combinação linear das colunas mede amplitude. O Naive Bayes funciona porque estima uma variância por classe.
 - O desvio-padrão do trecho, sozinho, tem AUC de 0,99.
 - O undersampling não melhora a AUC de nenhum modelo; só desloca as probabilidades. O limiar foi escolhido na validação pelo recall.
-- Modelo final: Random Forest nos 5 atributos, empatado com o XGBoost de 178 colunas pelo bootstrap. No teste: AUC de 0,994, recall de 95%, precisão de 92%.
+- Modelo final: a Random Forest nos 5 atributos, empatada com o XGBoost de 178 colunas pelo bootstrap. No teste: AUC de 0,994, recall de 95%, precisão de 92%. Cada registro original foi cortado em 23 trechos e a base não traz o identificador do registro, então trechos do mesmo registro caem no treino e no teste, e essas métricas devem ser otimistas para registros novos.
 - No material: divisão sem semente (o treino gravado e o carregado têm tamanhos diferentes), uma "otimização de hiperparâmetros" que só troca o solver e um texto de escolha final com números que não batem com as saídas.
-
-Limite: cada registro original foi cortado em 23 trechos, e a base não traz o identificador do registro. Trechos do mesmo registro caem no treino e no teste, então as métricas devem ser otimistas para registros novos.
 
 ![Curvas ROC](figuras/curvas-roc.png)
 

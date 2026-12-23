@@ -28,17 +28,15 @@ A fórmula que gera os dados está no material, então dá para saber o erro mí
 
 ## Parte 2: séries do Banco Central
 
-IPCA, IBC-Br (prévia mensal do PIB) e dólar, mais a Selic como atributo, de 2003 a outubro de 2026, do SGS do Banco Central (códigos 433, 24364, 3698 e 4189). Previsão um mês à frente com janela expansiva, de 2012 a 2026 (178 meses).
+IPCA, IBC-Br (prévia mensal do PIB) e dólar, mais a Selic como atributo, de 2003 a outubro de 2026, do SGS do Banco Central (códigos 433, 24364, 3698 e 4189). Previsão um mês à frente com janela expansiva, de 2012 a 2026 (178 meses), com modelos simples e sem as expectativas do Focus.
 
-- Só a inflação é previsível: o VAR(1) com mês do ano erra 17% menos que a média histórica (Diebold-Mariano, p = 0,001). Atividade e câmbio não ganham da média em nenhum modelo.
+- Só a inflação é previsível: o VAR(1) com mês do ano erra 17% menos que a média histórica (Diebold-Mariano, p = 0,001). Na atividade e no câmbio, nenhum dos modelos testados ganha da média com significância (Diebold-Mariano, p acima de 0,3). As séries usadas são as revisadas, que quem previa na época ainda não tinha, então o erro real seria maior.
 - O VAR, que modela as séries juntas, não ganha do AR, que modela cada uma sozinha (2% no IPCA, p = 0,25).
 - Dentro da amostra as outras séries passam nos testes (Granger, Wilks com p = 0,011), mas explicam pouco e não melhoram a previsão fora dela.
 - Os choques do mesmo mês têm correlação de no máximo 0,22. Condicionar no câmbio e na Selic já observados não muda o IPCA, e o pequeno ganho na atividade vem só dos meses da pandemia.
 - Em nível, as séries têm correlação alta por tendência; em variação mensal, os alvos ficam entre -0,26 e 0,07.
 
 ![Previsão com dados do Banco Central](figuras/previsao-bcb.png)
-
-Limites: séries revisadas, não as disponíveis em cada mês; modelos simples, um mês à frente, sem as expectativas do Focus.
 
 ## Referências
 

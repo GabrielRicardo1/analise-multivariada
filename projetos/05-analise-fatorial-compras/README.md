@@ -14,7 +14,7 @@ Cada variável sozinha separa os grupos sem erro (frequência de 1 a 7 contra 8 
 
 ![Correlação na base e dentro dos grupos](figuras/correlacao-dentro-dos-grupos.png)
 
-## O que mudou em relação ao roteiro do curso
+## Diferenças para o roteiro do curso
 
 | etapa | no curso | o que encontrei |
 |---|---|---|
@@ -28,11 +28,9 @@ Cada variável sozinha separa os grupos sem erro (frequência de 1 a 7 contra 8 
 ## Resultados
 
 - Um fator explica 74,8% da variância das cinco métricas, com cargas de 0,85 a 0,88 em todas.
-- O fator é binário na prática: perfil ocasional (média de 4,2 compras por mês, R$ 160 por compra, 32,5 minutos na loja, nota 3 no app) e frequente (11,1 compras, R$ 385, 90 minutos, nota 8), metade da base cada.
+- O fator é binário na prática: perfil ocasional (média de 4,2 compras por mês, R$ 160 por compra, 32,5 minutos na loja, nota 3 no app) e frequente (11,1 compras, R$ 385, 90 minutos, nota 8), metade da base cada. As faixas sem sobreposição, os dois grupos de exatamente 250 e a correlação nula dentro deles indicam uma base simulada com dois perfis; em dados reais, o mesmo diagnóstico (escores bimodais, correlação que some dentro dos grupos) apontaria para segmentação ou modelo de classes latentes em vez de análise fatorial.
 - Para saber o perfil de um cliente basta qualquer uma das cinco métricas. Dentro de cada perfil elas não têm relação entre si: não existe cliente "mais engajado" dentro do grupo.
 - As categorias 1 a 5 são compradas só pelo perfil ocasional e as 6 a 10 só pelo frequente.
-
-Limite: as faixas sem sobreposição, os dois grupos de exatamente 250 e a correlação nula dentro deles indicam uma base simulada com dois perfis. Em dados reais, o mesmo diagnóstico (escores bimodais, correlação que some dentro dos grupos) apontaria para segmentação ou modelo de classes latentes em vez de análise fatorial.
 
 ![Escolha do número de fatores](figuras/escolha-de-fatores.png)
 

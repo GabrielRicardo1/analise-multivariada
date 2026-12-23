@@ -8,15 +8,11 @@ O roteiro do curso é um `app.py` em Flask que carrega o modelo e o padronizador
 - [test_api.py](test_api.py): testes com o cliente de teste do Flask, sem subir servidor. As rotas são testadas com um modelo linear no lugar da rede; um teste a mais, com `TESTES_LENTOS=1`, treina a rede, salva, carrega e confere a previsão pela API;
 - [demonstracao-api.ipynb](demonstracao-api.ipynb): as rotas funcionando e as diferenças para a aula.
 
-## O que mudou em relação ao roteiro do curso
+## Entrada, erros e artefatos
 
-| ponto | na aula | aqui |
-|---|---|---|
-| montagem da entrada | `list(d.values())`: vale a ordem em que os campos chegam | Pelo nome, na ordem salva com o modelo. Com os campos invertidos, a versão da aula prevê umidade de 2,16 em vez de 72,15 e responde 200. |
-| entrada inválida | vira 500 com a mensagem da exceção | 400 com a lista do que está errado (campo faltando, campo desconhecido, valor que não é número, lista vazia). |
-| modelo não carregado | a API sobe e falha em cada chamada | `/saude` e `/prever` respondem 503 com o erro da carga. |
-| artefatos | modelo e padronizador soltos, sem a ordem das colunas | Rede em `.keras` e um joblib com a ordem dos atributos, as padronizações e a data do treino. |
-| servidor | `debug=True` | Sem modo debug. |
+A API monta a linha de entrada pelo nome de cada campo, na ordem salva com o modelo. A da aula usa `list(d.values())`, em que vale a ordem de chegada dos campos: com os campos invertidos, ela prevê umidade de 2,16 em vez de 72,15 e responde 200. A umidade sai na escala da base, que não informa a unidade (de 61,6 a 82,5 nos 124 meses).
+
+Entrada inválida recebe 400 com a lista do que está errado (campo faltando, campo desconhecido, valor que não é número, lista vazia); na aula, vira 500 com a mensagem da exceção. Se o modelo não carregou, `/saude` e `/prever` respondem 503 com o erro da carga, em vez de a API subir e falhar em cada chamada. A rede fica em `.keras`, ao lado de um joblib com a ordem dos atributos, as padronizações e a data do treino; na aula, modelo e padronizador ficavam soltos, sem a ordem das colunas. O servidor roda sem o `debug=True` da aula.
 
 ## Como rodar
 
@@ -38,7 +34,7 @@ POST /prever
 200 {"umidade_prevista": [72.15]}
 ```
 
-O modelo servido é a rede porque o projeto é sobre servir um modelo Keras. Pelo projeto 9, ela não ganha de prever a média de cada mês; para usar a previsão de verdade, bastaria trocar o que `ModeloServido` carrega, sem mudar as rotas.
+O modelo servido é a rede porque o projeto é sobre servir um modelo Keras. Pelo projeto 9, ela perde para as previsões pela estação. Para usar a previsão, eu serviria a climatologia, que erra quase o mesmo que repetir o mesmo mês do ano anterior (3,15 contra 3,06) e não depende de um único ano; bastaria trocar o que `ModeloServido` carrega, sem mudar as rotas.
 
 ## Referências
 

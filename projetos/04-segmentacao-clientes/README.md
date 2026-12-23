@@ -23,7 +23,7 @@ Olhando os dados, são três grupos de exatamente 33 clientes, que no arquivo ap
 ## Resultados
 
 - A correlação de 0,81 a 0,91 entre idade, gasto, tempo e uso vem toda das diferenças entre os grupos: dentro deles fica entre -0,14 e 0,23. Os grupos explicam de 83% a 91% da variância dessas quatro variáveis. Remover variáveis "por serem correlacionadas", como o curso sugere, não se aplica aqui.
-- O curso agrupa com a coluna `Cancelou` junto. Tirando ela, a partição é a mesma (ARI = 1), e o cancelamento vira validação externa: 1 em 33, 18 em 33 e 30 em 33 por grupo (qui-quadrado com p = 7e-12).
+- O curso agrupa com a coluna `Cancelou` junto. Tirando ela, a partição é a mesma (ARI = 1), e o cancelamento vira validação externa: 1 em 33, 18 em 33 e 30 em 33 por grupo (qui-quadrado com p = 7 × 10⁻¹²).
 - Dentro do grupo do meio, onde metade cancela, nenhuma variável da base distingue quem sai de quem fica (Mann-Whitney com p > 0,13 em todas).
 - A versão com 4 grupos só separa 7 clientes com muitos chamados.
 - No material: o comentário fala em 1,5 IQR e o código usa 2,5; o filtro inclui `Cancelou`; os 6 "outliers" são só clientes com 5 ou mais chamados; e as médias por grupo são calculadas sem essas linhas, embora o agrupamento use todas.

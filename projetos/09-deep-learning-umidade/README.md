@@ -6,7 +6,7 @@ Notebook: [deep-learning-umidade.ipynb](deep-learning-umidade.ipynb). Dados, red
 
 ## A rede da aula erra mais que uma constante
 
-A umidade tem desvio de 4,4. A rede da aula erra 9,55 em média no teste (o material mostra 9,33); prever sempre a média do treino erra 3,91. O alvo, perto de 72, não foi padronizado: a rede começa prevendo perto de zero, com perda de 5.161 na primeira época, e 100 épocas não bastam para chegar ao nível da umidade. Padronizando o alvo, o erro cai para 3,77, praticamente o da média.
+A base não informa a unidade da umidade (os valores vão de 61,6 a 82,5, com desvio de 4,4), então os erros abaixo estão em pontos de umidade. Na divisão da aula, com 20% dos meses sorteados para teste, a rede erra 9,55 em média (o material mostra 9,33); prever sempre a média do treino erra 3,91. O alvo, perto de 72, não foi padronizado: a rede começa prevendo perto de zero, com perda de 5.161 na primeira época, e 100 épocas não bastam para chegar ao nível da umidade. Padronizando o alvo, o erro cai para 3,77, praticamente o da média.
 
 ![Curva de treino](figuras/curva-de-treino.png)
 
@@ -16,7 +16,7 @@ Em cinco janelas que avançam no tempo (treina com tudo até a origem, testa nos
 
 ![MAE médio por modelo](figuras/avaliacao-no-tempo.png)
 
-| previsão | MAE médio |
+| previsão | MAE médio nas 5 janelas |
 |---|---|
 | mesmo mês do ano anterior | 3,06 |
 | climatologia (média de cada mês do ano) | 3,15 |
@@ -24,20 +24,13 @@ Em cinco janelas que avançam no tempo (treina com tudo até a origem, testa nos
 | ridge com atributos | 3,45 |
 | média do treino | 3,59 |
 | rede com alvo padronizado | 3,99 |
-| rede da aula | 25,24 |
+| rede da aula (alvo sem padronizar) | 25,24 |
 
 - A parte previsível da umidade é a estação: mais úmido em novembro e dezembro, mais seco de junho a setembro. A aula descarta a data logo no início.
-- Radiação solar e precipitação têm correlação de cerca de -0,4 com a umidade mesmo sem a estação, mas somadas à climatologia melhoram duas janelas e pioram três.
+- Radiação solar e precipitação têm correlação de cerca de -0,4 com a umidade mesmo sem a estação, mas somadas à climatologia melhoram duas janelas e pioram três. E esses atributos são do mesmo mês da umidade: para prever um mês que ainda não chegou, eles também teriam de ser previstos, problema que a climatologia não tem.
 - Com 60 a 110 meses de treino e cerca de 3.300 pesos, a rede ajusta ruído. Mesmo corrigida, erra mais que prever a média, e o resultado muda com a semente (de 3,75 a 4,22).
 
-## O que mudou em relação ao roteiro do curso
-
-- alvo padronizado no treino e devolvido à escala original na previsão;
-- avaliação em janelas no tempo em vez de meses sorteados, com previsões simples como base de comparação;
-- cada número de rede é a média de três sementes;
-- o enunciado fala em rendimento da colheita e irrigação, mas o alvo da base é a umidade, e o rendimento passado é só um atributo.
-
-Limite: os atributos são do mesmo mês da umidade. Para prever um mês que ainda não chegou, eles também teriam de ser previstos; a climatologia não tem esse problema.
+Em relação ao roteiro do curso, o alvo é padronizado no treino e devolvido à escala original na previsão, a avaliação usa janelas no tempo em vez de meses sorteados, com previsões simples para comparar, e cada número de rede é a média de três sementes. O enunciado fala em rendimento da colheita e irrigação, mas o alvo da base é a umidade, e o rendimento passado é só um atributo.
 
 ## Referências
 
