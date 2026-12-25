@@ -96,6 +96,8 @@ SLOW_TESTS=1 python -m pytest    # includes the tests that train the networks of
 jupyter lab
 ```
 
+To reproduce the notebooks with the same package versions they were run with, install with `pip install -r requirements.txt -c constraints.txt`; the CI keeps using the latest versions.
+
 All 85 tests, including the ones that train the networks, run on GitHub Actions on every push.
 
 ## License
